@@ -130,6 +130,67 @@ describe('defineElement', () => {
 })
 
 describe('WebuumElement', () => {
+  test('partConnectedCallback for pre-existing parts runs after the subclass constructor', async () => {
+    const tag = nextTag('x-upgrade')
+    const seen = []
+
+    document.body.innerHTML = `<${tag}><input data-${tag}-part="input"></${tag}>`
+
+    class UpgradeElement extends WebuumElement {
+      static parts = {
+        $input: null,
+      }
+
+      #count = 0
+
+      partConnectedCallback(name, element) {
+        this.#count++
+        seen.push({ name, element, count: this.#count, signal: this.$signal })
+      }
+    }
+
+    customElements.define(tag, UpgradeElement)
+
+    const host = document.querySelector(tag)
+    const input = host.querySelector('input')
+
+    expect(seen).toHaveLength(0)
+    await waitForMutationObserver()
+
+    expect(seen).toHaveLength(1)
+    expect(seen[0].name).toBe('$input')
+    expect(seen[0].element).toBe(input)
+    expect(seen[0].count).toBe(1)
+    expect(seen[0].signal).toBeInstanceOf(AbortSignal)
+    expect(seen[0].signal).toBe(host.$signal)
+  })
+
+  test('a part appended synchronously after construction is reported exactly once', async () => {
+    const tag = nextTag('x-once')
+
+    class OnceElement extends WebuumElement {
+      static parts = {
+        $foo: null,
+      }
+
+      constructor() {
+        super()
+        this.partConnectedCallback = vi.fn()
+      }
+    }
+
+    customElements.define(tag, OnceElement)
+
+    const host = document.createElement(tag)
+    const part = document.createElement('div')
+    part.setAttribute(`data-${tag}-part`, 'foo')
+    host.append(part)
+    await waitForMutationObserver()
+
+    expect(host.partConnectedCallback).toHaveBeenCalledTimes(1)
+    expect(host.partConnectedCallback).toHaveBeenCalledWith('$foo', part)
+  })
+
   test('constructor auto-defines element and allows subclass callbacks', async () => {
     const tag = nextTag('x-webuum-element')
 

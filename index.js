@@ -61,12 +61,16 @@ export const defineObserver = (host, parts = {}) => {
     commandMutationCallback(host, mutation)
   }
 
-  new MutationObserver(mutationList => mutationList.forEach(callback)).observe(host, {
-    childList: true,
-    subtree: true,
-  })
+  // deferred so the initial scan runs after the subclass constructor has finished
+  // (class fields and `$signal` are available) and nothing is reported twice
+  queueMicrotask(() => {
+    new MutationObserver(mutationList => mutationList.forEach(callback)).observe(host, {
+      childList: true,
+      subtree: true,
+    })
 
-  callback()
+    callback()
+  })
 }
 
 /**
@@ -117,8 +121,8 @@ export const defineElement = (host) => {
   defineCommand(host)
   defineParts(host, parts)
   defineProps(host, props)
-  defineObserver(host, parts)
   defineSignal(host)
+  defineObserver(host, parts)
 }
 
 export class WebuumElement extends HTMLElement {
