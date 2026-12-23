@@ -7,7 +7,7 @@ await createBundle({
   project: 'tsconfig.json',
   output,
   modules: {
-    'webuum': 'index.js',
+    'webuum': 'src/core.js',
     'webuum/elements': 'src/elements/index.js',
     'webuum/observers': 'src/observers/index.js',
     'webuum/supports': 'src/supports.js',
@@ -18,7 +18,15 @@ await createBundle({
 // `$controller`/`$signal` are installed at runtime by `defineSignal`, so they are
 // declared here as a type-only augmentation — keeping them out of the bundle.
 // Appended after the last module to leave existing source-map offsets intact.
-const augmentation = `declare module 'webuum' {
+const augmentation = `declare module 'webuum/core' {
+\texport * from 'webuum';
+}
+
+declare module 'webuum/polyfill' {}
+declare module 'webuum/polyfill/builtins' {}
+declare module 'webuum/polyfill/commands' {}
+
+declare module 'webuum' {
 \texport interface WebuumElement {
 \t\t/** Lifecycle-bound \`AbortController\`, aborted on disconnect. */
 \t\t$controller: AbortController | undefined;

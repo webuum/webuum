@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'vitest'
+import { describe, expect, test, vi } from 'vitest'
 import { supportsCommand, supportsInterest, supportsIs } from '../src/supports.js'
 
 describe('supports', () => {
@@ -7,10 +7,21 @@ describe('supports', () => {
     expect(typeof supportsInterest).toBe('boolean')
   })
 
-  test('supportsIs returns a boolean for a unique name', () => {
-    const name = `is-supports-${Date.now()}`
-    const result = supportsIs(name)
+  test('supportsIs can run repeatedly without registering a custom element', () => {
+    const define = vi.spyOn(customElements, 'define')
 
-    expect(typeof result).toBe('boolean')
+    expect(supportsIs()).toBe(true)
+    expect(supportsIs()).toBe(true)
+    expect(supportsIs('custom-probe')).toBe(true)
+    expect(define).not.toHaveBeenCalled()
+  })
+
+  test('supportsIs returns false when the browser ignores the is option', () => {
+    const plain = document.createElement('br')
+    const create = vi.spyOn(document, 'createElement').mockReturnValueOnce(plain)
+
+    expect(supportsIs('custom-probe')).toBe(false)
+    expect(create).toHaveBeenCalledWith('br', { is: 'custom-probe' })
+    expect(supportsIs('custom-probe')).toBe(true)
   })
 })

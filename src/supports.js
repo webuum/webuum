@@ -15,9 +15,5 @@ export const supportsInterest = Object.prototype.hasOwnProperty.call(HTMLButtonE
  * @param {string} [name='is-supports']
  * @returns {boolean}
  */
-export const supportsIs = (name = 'is-supports') => {
-  class Element extends HTMLBRElement {}
-  customElements.define(name, Element, { extends: 'br' })
-
-  return document.createElement('br', { is: name }) instanceof Element
-}
+export const supportsIs = (name = 'is-supports') =>
+  document.createElement('br', { is: name }).outerHTML.includes(' is=')

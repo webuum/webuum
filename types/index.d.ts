@@ -49,6 +49,14 @@ declare module 'webuum/utils' {
 	export {};
 }
 
+declare module 'webuum/core' {
+	export * from 'webuum';
+}
+
+declare module 'webuum/polyfill' {}
+declare module 'webuum/polyfill/builtins' {}
+declare module 'webuum/polyfill/commands' {}
+
 declare module 'webuum' {
 	export interface WebuumElement {
 		/** Lifecycle-bound `AbortController`, aborted on disconnect. */

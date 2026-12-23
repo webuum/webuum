@@ -16,11 +16,21 @@
     "dts": "node dts.js",
     "types": "npm run tsc && npm run dts"
   },
+  "dependencies": {
+    "@webreflection/custom-elements-builtin": "^0.4.1"
+  },
+  "peerDependencies": {
+    "invokers-polyfill": "^1.0.3"
+  },
+  "peerDependenciesMeta": {
+    "invokers-polyfill": {
+      "optional": true
+    }
+  },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@stylistic/eslint-plugin": "^5.10.0",
     "@vitest/coverage-v8": "^4.1.10",
-    "@webreflection/custom-elements-builtin": "^0.4.1",
     "dts-buddy": "^0.8.2",
     "eslint": "^10.6.0",
     "globals": "^17.7.0",
@@ -41,6 +51,10 @@
       "types": "./types/index.d.ts",
       "default": "./index.js"
     },
+    "./core": {
+      "types": "./types/index.d.ts",
+      "default": "./src/core.js"
+    },
     "./src/*": "./src/*",
     "./elements": {
       "types": "./types/index.d.ts",
@@ -53,6 +67,14 @@
     "./polyfill": {
       "types": "./types/index.d.ts",
       "default": "./src/polyfill.js"
+    },
+    "./polyfill/builtins": {
+      "types": "./types/index.d.ts",
+      "default": "./src/polyfill/builtins.js"
+    },
+    "./polyfill/commands": {
+      "types": "./types/index.d.ts",
+      "default": "./src/polyfill/commands.js"
     },
     "./supports": {
       "types": "./types/index.d.ts",
