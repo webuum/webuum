@@ -8,11 +8,12 @@ afterEach(() => {
   vi.resetModules()
 })
 
-test('core works without checking support or registering a probe', async () => {
-  const define = vi.spyOn(customElements, 'define')
+test('core works without checking built-in support', async () => {
+  const supportsIs = vi.fn()
+  vi.doMock('../src/supports.js', () => ({ supportsIs }))
   const { WebuumElement } = await import('webuum/core')
 
-  expect(define).not.toHaveBeenCalled()
+  expect(supportsIs).not.toHaveBeenCalled()
   expect(Object.getPrototypeOf(WebuumElement)).toBe(HTMLElement)
 
   class Demo extends WebuumElement {}
@@ -25,14 +26,14 @@ test('core works without checking support or registering a probe', async () => {
   expect(signal.aborted).toBe(true)
 })
 
-test('native support skips the built-in polyfill and leaves the probe reusable', async () => {
+test('native support skips the built-in polyfill without registering a probe', async () => {
   const load = vi.fn(() => ({}))
   vi.doMock('@webreflection/custom-elements-builtin', load)
 
   const { WebuumElement } = await import('webuum')
   const { supportsIs } = await import('webuum/supports')
 
-  expect(customElements.get('is-supports')).toBeDefined()
+  expect(customElements.get('is-supports')).toBeUndefined()
   expect(supportsIs()).toBe(true)
   expect(load).not.toHaveBeenCalled()
   expect(Object.getPrototypeOf(WebuumElement)).toBe(HTMLElement)
@@ -67,14 +68,14 @@ test('the default entry waits for the patched constructor and shares the built-i
 })
 
 test('commands alone skip the built-in check and native command support skips the fallback', async () => {
-  const define = vi.spyOn(customElements, 'define')
+  const supportsIs = vi.fn()
   const load = vi.fn(() => ({}))
-  vi.doMock('../src/supports.js', () => ({ supportsCommand: true }))
+  vi.doMock('../src/supports.js', () => ({ supportsIs, supportsCommand: true }))
   vi.doMock('invokers-polyfill/fn', load)
 
   await import('webuum/polyfill/commands')
 
-  expect(define).not.toHaveBeenCalled()
+  expect(supportsIs).not.toHaveBeenCalled()
   expect(load).not.toHaveBeenCalled()
 })
 
