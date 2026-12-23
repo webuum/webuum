@@ -2,7 +2,6 @@ import { afterEach, expect, test, vi } from 'vitest'
 
 afterEach(() => {
   vi.unstubAllGlobals()
-  vi.doUnmock('../src/supports-is.js')
   vi.doUnmock('../src/supports.js')
   vi.doUnmock('@webreflection/custom-elements-builtin')
   vi.doUnmock('invokers-polyfill/fn')
@@ -18,7 +17,12 @@ test('core works without checking support or registering a probe', async () => {
 
   class Demo extends WebuumElement {}
   customElements.define('core-demo', Demo)
-  expect(new Demo().$signal).toBeInstanceOf(AbortSignal)
+  const element = new Demo()
+  document.body.append(element)
+  const signal = element.$signal
+  expect(signal).toBeInstanceOf(AbortSignal)
+  element.remove()
+  expect(signal.aborted).toBe(true)
 })
 
 test('native support skips the built-in polyfill and leaves the probe reusable', async () => {
@@ -39,18 +43,20 @@ test('the default entry waits for the patched constructor and shares the built-i
   const apply = vi.fn()
   class PatchedElement extends HTMLElement {}
 
-  vi.doMock('../src/supports-is.js', () => ({ supportsIs }))
+  vi.doMock('../src/supports.js', () => ({ supportsIs, supportsCommand: false }))
   vi.doMock('@webreflection/custom-elements-builtin', async () => {
     await Promise.resolve()
     vi.stubGlobal('HTMLElement', PatchedElement)
     return {}
   })
-  vi.doMock('../src/supports.js', () => ({ supportsCommand: false }))
   vi.doMock('invokers-polyfill/fn', () => ({ apply }))
 
-  const { WebuumElement } = await import('webuum')
+  const core = await import('webuum/core')
+  const entry = await import('webuum')
 
-  expect(Object.getPrototypeOf(WebuumElement)).toBe(PatchedElement)
+  expect(Object.keys(entry).sort()).toEqual(Object.keys(core).sort())
+  expect(Object.getPrototypeOf(entry.WebuumElement)).toBe(PatchedElement)
+  expect(Object.getPrototypeOf(core.WebuumElement)).not.toBe(PatchedElement)
   expect(apply).not.toHaveBeenCalled()
 
   await import('webuum/polyfill/builtins')
@@ -74,7 +80,7 @@ test('commands alone skip the built-in check and native command support skips th
 
 test('lazy elements imported through webuum/elements also wait for built-ins', async () => {
   class PatchedForm extends HTMLFormElement {}
-  vi.doMock('../src/supports-is.js', () => ({ supportsIs: () => false }))
+  vi.doMock('../src/supports.js', () => ({ supportsIs: () => false }))
   vi.doMock('@webreflection/custom-elements-builtin', async () => {
     await Promise.resolve()
     vi.stubGlobal('HTMLFormElement', PatchedForm)

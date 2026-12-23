@@ -1,5 +1,17 @@
 import './src/polyfill/builtins.js'
-import { createWebuumElement } from './src/element.js'
+import { defineElement } from './src/core.js'
 
-export * from './src/definitions.js'
-export const WebuumElement = createWebuumElement()
+export * from './src/core.js'
+
+// The core module can evaluate before the polyfill replaces HTMLElement.
+export class WebuumElement extends HTMLElement {
+  constructor() {
+    super()
+
+    defineElement(this)
+  }
+
+  disconnectedCallback() {
+    this.$controller?.abort()
+  }
+}

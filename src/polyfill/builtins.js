@@ -1,4 +1,4 @@
-import { supportsIs } from '../supports-is.js'
+import { supportsIs } from '../supports.js'
 
 if (!supportsIs()) {
   await import('@webreflection/custom-elements-builtin')

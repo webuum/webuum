@@ -5,6 +5,9 @@ declare module 'webuum' {
 	export function defineProps(host: HTMLElement, props?: Record<string, unknown>): Record<string, unknown>;
 	export function defineSignal(host: HTMLElement): void;
 	export function defineElement(host: HTMLElement): void;
+	export class WebuumElement extends HTMLElement {
+		disconnectedCallback(): void;
+	}
 
 	export {};
 }
@@ -55,8 +58,7 @@ declare module 'webuum/polyfill/builtins' {}
 declare module 'webuum/polyfill/commands' {}
 
 declare module 'webuum' {
-	export class WebuumElement extends HTMLElement {
-		disconnectedCallback(): void;
+	export interface WebuumElement {
 		/** Lifecycle-bound `AbortController`, aborted on disconnect. */
 		$controller: AbortController | undefined;
 		/** Lifecycle-bound `AbortSignal` for `addEventListener`, recreated after abort. */
