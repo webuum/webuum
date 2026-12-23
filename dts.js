@@ -7,7 +7,7 @@ await createBundle({
   project: 'tsconfig.json',
   output,
   modules: {
-    'webuum': 'index.js',
+    'webuum': 'src/definitions.js',
     'webuum/elements': 'src/elements/index.js',
     'webuum/observers': 'src/observers/index.js',
     'webuum/supports': 'src/supports.js',
@@ -15,11 +15,21 @@ await createBundle({
   },
 })
 
+// Both entry points construct the same public class shape at runtime.
 // `$controller`/`$signal` are installed at runtime by `defineSignal`, so they are
 // declared here as a type-only augmentation — keeping them out of the bundle.
 // Appended after the last module to leave existing source-map offsets intact.
-const augmentation = `declare module 'webuum' {
-\texport interface WebuumElement {
+const augmentation = `declare module 'webuum/core' {
+\texport * from 'webuum';
+}
+
+declare module 'webuum/polyfill' {}
+declare module 'webuum/polyfill/builtins' {}
+declare module 'webuum/polyfill/commands' {}
+
+declare module 'webuum' {
+\texport class WebuumElement extends HTMLElement {
+\t\tdisconnectedCallback(): void;
 \t\t/** Lifecycle-bound \`AbortController\`, aborted on disconnect. */
 \t\t$controller: AbortController | undefined;
 \t\t/** Lifecycle-bound \`AbortSignal\` for \`addEventListener\`, recreated after abort. */

@@ -8,7 +8,6 @@
 		"defineProps",
 		"defineSignal",
 		"defineElement",
-		"WebuumElement",
 		"WebuumLazyElement",
 		"defineIntersectionObserver",
 		"supportsCommand",
@@ -22,10 +21,11 @@
 		"commandMutationCallback"
 	],
 	"sources": [
-		"../index.js",
+		"../src/definitions.js",
 		"../src/elements/lazy.js",
 		"../src/observers/intersection.js",
 		"../src/supports.js",
+		"../src/supports-is.js",
 		"../src/utils.js"
 	],
 	"sourcesContent": [
@@ -33,8 +33,9 @@
 		null,
 		null,
 		null,
+		null,
 		null
 	],
-	"mappings": ";iBAcaA,aAAaA;iBAmBbC,WAAWA;iBAuBXC,cAAcA;iBAoBdC,WAAWA;iBAuBXC,YAAYA;iBAcZC,aAAaA;cAUbC,aAAaA;;;;;;;;iBCnHbC,iBAAiBA;;;;;;iBCCjBC,0BAA0BA;;;;;;cCN1BC,eAAeA;;cAMfC,gBAAgBA;iBAQhBC,UAAUA;;;;;;iBCbVC,QAAQA;iBAkBRC,YAAYA;iBAUZC,eAAeA;iBAUfC,aAAaA;iBAgCbC,qBAAqBA;;;;iBAuBrBC,uBAAuBA",
+	"mappings": ";iBAcaA,aAAaA;iBAmBbC,WAAWA;iBAuBXC,cAAcA;iBAwBdC,WAAWA;iBAuBXC,YAAYA;iBAcZC,aAAaA;;;;;;iBC7GbC,iBAAiBA;;;;;;iBCCjBC,0BAA0BA;;;;;;cCN1BC,eAAeA;;cAMfC,gBAAgBA;iBCLhBC,UAAUA;;;;;;iBCAVC,QAAQA;iBAkBRC,YAAYA;iBAUZC,eAAeA;iBAUfC,aAAaA;iBAgCbC,qBAAqBA;;;;iBAuBrBC,uBAAuBA",
 	"ignoreList": []
 }

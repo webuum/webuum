@@ -1,10 +1,12 @@
 export default {
   build: {
-    rollupOptions: {
-      input: ['./index.js'],
-      preserveEntrySignatures: 'allow-extension',
+    lib: {
+      entry: ['./index.js', './src/core.js'],
+      formats: ['es'],
+    },
+    rolldownOptions: {
       output: {
-        assetFileNames: '[name].[ext]',
+        minify: true,
         entryFileNames: '[name].js',
         chunkFileNames: '[name].js',
       },

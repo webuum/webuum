@@ -13,4 +13,11 @@ describe('supports', () => {
 
     expect(typeof result).toBe('boolean')
   })
+
+  test('ignores a probe tied to a different base constructor', () => {
+    customElements.define('previous-probe', class extends HTMLElement {})
+
+    expect(supportsIs('previous-probe')).toBe(true)
+    expect(supportsIs('previous-probe')).toBe(true)
+  })
 })
